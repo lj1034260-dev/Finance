@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Aegis Wealth Control Tower</title>
+<meta name="theme-color" content="#141722">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Centro de comando financeiro pessoal — Aegis Wealth Control Tower">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+
+<!-- Charts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== CYBER BACKGROUND ===================== -->
+<div class="cyber-bg" aria-hidden="true">
+  <div class="cyber-grid"></div>
+  <div class="cyber-glow cyber-glow--emerald"></div>
+  <div class="cyber-glow cyber-glow--violet"></div>
+  <canvas id="particlesCanvas"></canvas>
+</div>
+
+<!-- ===================== EMERGENCY MODE OVERLAY TINT ===================== -->
+<div class="emergency-tint" id="emergencyTint" aria-hidden="true"></div>
+
+<div class="app-shell" id="appShell">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <div class="brand-mark">
+        <i data-lucide="shield-half"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">AEGIS</span>
+        <span class="brand-sub">Wealth Control Tower</span>
+      </div>
+      <button class="sidebar__collapse" id="sidebarCollapse" aria-label="Recolher menu">
+        <i data-lucide="panel-left-close"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar__nav" aria-label="Navegação principal">
+      <button class="nav-item is-active" data-view="overview">
+        <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="transactions">
+        <i data-lucide="credit-card"></i><span>Transações</span>
+      </button>
+      <button class="nav-item" data-view="goals">
+        <i data-lucide="target"></i><span>Metas</span>
+      </button>
+      <button class="nav-item" data-view="invest">
+        <i data-lucide="trending-up"></i><span>Investimentos</span>
+      </button>
+    </nav>
+
+    <div class="sidebar__footer">
+      <button class="nav-item" data-view="settings">
+        <i data-lucide="settings"></i><span>Configurações</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main-col">
+
+    <!-- ===================== HEADER ===================== -->
+    <header class="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu">
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="topbar__title">
+        <h1 id="viewTitle">Dashboard</h1>
+      </div>
+    </header>
+
+    <!-- ===================== VIEWS ===================== -->
+    <main class="views">
+
+      <!-- ---------- DASHBOARD ---------- -->
+      <section class="view is-active" id="view-overview">
+
+        <div class="kpi-grid kpi-grid--overview">
+          <div class="kpi-card kpi-card--hero" data-kpi="balance">
+            <div class="kpi-card__glow"></div>
+            <div class="kpi-card__head">
+              <i data-lucide="wallet"></i>
+              <span>Saldo em Conta</span>
+            </div>
+            <div class="kpi-card__value" data-counter="balance">R$ 0,00</div>
+            <div class="kpi-card__trend" data-trend="balance">Sem dados ainda</div>
+          </div>
+
+          <div class="kpi-card" data-kpi="income">
+            <div class="kpi-card__head"><i data-lucide="arrow-down-to-line"></i><span>Receita Total do Mês</span></div>
+            <div class="kpi-card__value" data-counter="income">R$ 0,00</div>
+            <div class="kpi-card__trend">Entradas do período</div>
+          </div>
+
+          <div class="kpi-card" data-kpi="expenses">
+            <div class="kpi-card__head"><i data-lucide="arrow-up-from-line"></i><span>Despesas Totais do Mês</span></div>
+            <div class="kpi-card__value" data-counter="expenses">R$ 0,00</div>
+            <div class="kpi-card__trend">Saídas pagas do período</div>
+          </div>
+
+          <div class="kpi-card" data-kpi="gross">
+            <div class="kpi-card__head"><i data-lucide="landmark"></i><span>Patrimônio Bruto Total</span></div>
+            <div class="kpi-card__value" data-counter="gross">R$ 0,00</div>
+            <div class="kpi-card__trend" data-trend="gross">Saldo em conta + investimentos</div>
+          </div>
+        </div>
+
+        <div class="panels-grid">
+          <div class="panel panel--wide">
+            <div class="panel__head">
+              <h3><i data-lucide="activity"></i> Fluxo de Caixa Diário</h3>
+              <span class="panel__tag">Receitas vs. Despesas</span>
+            </div>
+            <div class="chart-wrap"><canvas id="chartCashflow"></canvas></div>
+            <div class="empty-overlay" data-empty-for="chartCashflow">
+              <i data-lucide="terminal"></i>
+              <p>Aguardando primeiras transações... Cadastre manualmente ou importe uma planilha para gerar a análise em tempo real.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <h3><i data-lucide="pie-chart"></i> Gastos por Categoria</h3>
+            </div>
+            <div class="chart-wrap"><canvas id="chartCategory"></canvas></div>
+            <div class="empty-overlay" data-empty-for="chartCategory">
+              <i data-lucide="terminal"></i>
+              <p>Sem dados de categoria ainda.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <h3><i data-lucide="calendar-days"></i> Gastos por Dia da Semana</h3>
+            </div>
+            <div class="chart-wrap"><canvas id="chartWeekday"></canvas></div>
+            <div class="empty-overlay" data-empty-for="chartWeekday">
+              <i data-lucide="terminal"></i>
+              <p>Sem padrão comportamental identificado.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h3><i data-lucide="flame"></i> Top 10 Maiores Gastos</h3></div>
+            <div class="chart-wrap chart-wrap--tall"><canvas id="chartTopBiggest"></canvas></div>
+            <div class="empty-overlay" data-empty-for="chartTopBiggest"><i data-lucide="terminal"></i><p>Sem lançamentos de saída suficientes.</p></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h3><i data-lucide="feather"></i> Top 10 Menores Gastos</h3></div>
+            <div class="chart-wrap chart-wrap--tall"><canvas id="chartTopSmallest"></canvas></div>
+            <div class="empty-overlay" data-empty-for="chartTopSmallest"><i data-lucide="terminal"></i><p>Sem lançamentos de saída suficientes.</p></div>
+          </div>
+
+          <div class="panel panel--wide">
+            <div class="panel__head"><h3><i data-lucide="grid-3x3"></i> Heatmap Comportamental (Dia x Categoria)</h3></div>
+            <div id="heatmapWrap" class="heatmap-wrap"></div>
+            <div class="empty-overlay" data-empty-for="heatmapWrap"><i data-lucide="terminal"></i><p>Padrões de consumo aparecerão aqui.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- TRANSAÇÕES ---------- -->
+      <section class="view" id="view-transactions">
+
+        <!-- menu principal à esquerda; Fixas/Variáveis e botão à direita, na mesma linha -->
+        <div class="tx-toolbar">
+          <div class="seg" id="txTabs" role="tablist" aria-label="Tipo de transação">
+            <button class="seg__btn is-active" role="tab" aria-selected="true" data-tx-tab="entrada"><i data-lucide="arrow-down-to-line"></i><span>Entradas</span></button>
+            <button class="seg__btn" role="tab" aria-selected="false" data-tx-tab="saida"><i data-lucide="arrow-up-from-line"></i><span>Despesas</span></button>
+            <button class="seg__btn" role="tab" aria-selected="false" data-tx-tab="divida"><i data-lucide="calendar-clock"></i><span>Dívidas</span></button>
+          </div>
+          <div class="tx-toolbar__right">
+            <div class="seg seg--sm" id="txSubSeg" role="tablist" aria-label="Divisão das despesas" hidden>
+              <button class="seg__btn is-active" role="tab" aria-selected="true" data-tx-sub="fixa"><span>Fixas</span></button>
+              <button class="seg__btn" role="tab" aria-selected="false" data-tx-sub="variavel"><span>Variáveis</span></button>
+            </div>
+            <button class="btn btn--primary" id="btnNewTransaction">
+              <i data-lucide="plus-circle"></i><span id="txNewLabel">Nova Transação</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- lista de entradas / despesas -->
+        <div class="panel" id="txListPanel">
+          <div class="table-controls tx-filters">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="searchTx" placeholder="Buscar por estabelecimento ou produto...">
+            </div>
+            <select id="filterCategory">
+              <option value="">Todas as categorias</option>
+            </select>
+            <div class="month-nav" id="monthNav" role="group" aria-label="Mês exibido">
+              <button type="button" class="month-nav__btn" id="monthPrev" aria-label="Mês anterior">‹</button>
+              <select id="monthSelect" aria-label="Mês"></select>
+              <select id="yearSelect" aria-label="Ano"></select>
+              <button type="button" class="month-nav__btn" id="monthNext" aria-label="Próximo mês">›</button>
+            </div>
+            <div class="tx-summary" id="txSummary"></div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="tx-table" id="txTable">
+              <thead>
+                <tr>
+                  <th data-sort="date">Data <i data-lucide="arrow-up-down"></i></th>
+                  <th data-sort="description">Descrição</th>
+                  <th data-sort="category"><span id="thCategoryLabel">Fonte</span></th>
+                  <th>Meio de Pagamento</th>
+                  <th data-sort="value">Valor <i data-lucide="arrow-up-down"></i></th>
+                  <th class="col-check"><span class="sr-only">Pago</span></th>
+                  <th class="col-status">Status</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody">
+                <!-- rows injected by JS -->
+              </tbody>
+            </table>
+            <div class="empty-overlay empty-overlay--inline" id="txEmptyState">
+              <i data-lucide="terminal"></i>
+              <p id="txEmptyText">Nenhuma entrada registrada.</p>
+            </div>
+          </div>
+
+          <div class="table-pagination">
+            <span id="paginationInfo">0 registros</span>
+            <div class="pagination-btns">
+              <button id="pagPrev" class="btn btn--ghost btn--sm" aria-label="Página anterior"><i data-lucide="chevron-left"></i></button>
+              <span id="pagCurrent">1</span>
+              <button id="pagNext" class="btn btn--ghost btn--sm" aria-label="Próxima página"><i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- dívidas: controle próprio, sem ligação com saldo/patrimônio -->
+        <div id="txDebtsBlock" hidden>
+          <div class="debt-summary">
+            <div class="debt-stat"><span>Falta pagar</span><strong id="debtStatRemaining">R$ 0,00</strong></div>
+            <div class="debt-stat"><span>Em atraso</span><strong id="debtStatOverdue">R$ 0,00</strong></div>
+            <div class="debt-stat"><span>Próximo vencimento</span><strong id="debtStatNext">—</strong></div>
+          </div>
+          <div class="debt-grid" id="debtGrid"></div>
+          <div class="empty-overlay empty-overlay--inline" id="debtsEmptyState">
+            <i data-lucide="terminal"></i>
+            <p id="debtsEmptyText">Nenhuma dívida por aqui. Clique em "Nova Dívida" para cadastrar.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- GOALS ---------- -->
+      <section class="view" id="view-goals">
+        <div class="panel__head panel__head--controls" style="margin-bottom:1.25rem;">
+          <span></span>
+          <button class="btn btn--primary btn--sm" id="btnNewGoal"><i data-lucide="plus-circle"></i><span>Nova Meta</span></button>
+        </div>
+        <div class="goals-columns">
+          <div class="goals-col">
+            <h4 class="goals-col__title"><i data-lucide="zap"></i> Curto Prazo <small>0–1 ano</small></h4>
+            <div class="goals-list" id="goalsShort"></div>
+          </div>
+          <div class="goals-col">
+            <h4 class="goals-col__title"><i data-lucide="hourglass"></i> Médio Prazo <small>1–5 anos</small></h4>
+            <div class="goals-list" id="goalsMedium"></div>
+          </div>
+          <div class="goals-col">
+            <h4 class="goals-col__title"><i data-lucide="mountain"></i> Longo Prazo <small>5+ anos / FIRE</small></h4>
+            <div class="goals-list" id="goalsLong"></div>
+          </div>
+        </div>
+        <div class="empty-overlay empty-overlay--inline" id="goalsEmptyState">
+          <i data-lucide="terminal"></i>
+          <p>Nenhuma meta cadastrada. Defina seus objetivos de curto, médio e longo prazo.</p>
+        </div>
+      </section>
+
+      <!-- ---------- INVESTIMENTOS (pastas, como no Nubank) ---------- -->
+      <section class="view" id="view-invest">
+        <div class="tx-toolbar">
+          <nav class="invest-crumbs" id="investCrumbs" aria-label="Pasta atual"></nav>
+          <div class="tx-toolbar__right">
+            <button class="btn btn--primary" id="btnNewInvest"><i data-lucide="plus-circle"></i><span>Nova Transação</span></button>
+          </div>
+        </div>
+        <div class="panel invest-total">
+          <div class="invest-total__label" id="investTotalLabel">Total investido</div>
+          <div class="invest-total__value" data-counter="investTotal">R$ 0,00</div>
+          <div class="invest-total__sub" id="investTotalSub"></div>
+        </div>
+        <div class="invest-charts" id="investCharts" hidden>
+          <div class="panel">
+            <div class="panel__head"><h3>Distribuição</h3><span class="panel__tag" id="investPieTag">por pasta</span></div>
+            <div class="chart-3d"><div class="chart-wrap chart-wrap--sm"><canvas id="chartInvestPie"></canvas></div></div>
+            <ul class="yield-list" id="investYieldList"></ul>
+          </div>
+          <div class="panel">
+            <div class="panel__head"><h3>Quanto rendeu</h3><span class="panel__tag">aplicado + rendimento estimado</span></div>
+            <div class="chart-wrap chart-wrap--sm"><canvas id="chartInvestYield"></canvas></div>
+          </div>
+          <div class="panel panel--wide2">
+            <div class="panel__head">
+              <h3>Evolução e projeção</h3>
+              <select id="investHorizon" aria-label="Horizonte da projeção">
+                <option value="venc">Até o vencimento</option>
+                <option value="12">1 ano</option>
+                <option value="36">3 anos</option>
+                <option value="72" selected>6 anos</option>
+                <option value="120">10 anos</option>
+              </select>
+            </div>
+            <div class="chart-wrap"><canvas id="chartInvestEvo"></canvas></div>
+            <p class="chart-note" id="investEvoNote"></p>
+          </div>
+        </div>
+        <div class="folder-grid" id="investFolders"></div>
+        <div class="panel" id="investItemsPanel" hidden>
+          <div class="table-scroll">
+            <table class="tx-table" id="investTable">
+              <thead><tr><th>Aplicação</th><th>Instituição</th><th>Rendimento</th><th>Vencimento</th><th>Valor</th></tr></thead>
+              <tbody id="investTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="empty-overlay empty-overlay--inline" id="investEmpty">
+          <i data-lucide="terminal"></i>
+          <p id="investEmptyText">Nenhuma aplicação ainda. Clique em "Nova Transação" para registrar o primeiro investimento.</p>
+        </div>
+      </section>
+
+      <!-- ---------- CONFIGURAÇÕES ---------- -->
+      <section class="view" id="view-settings">
+        <div class="panels-grid">
+          <div class="panel">
+            <div class="panel__head"><h3><i data-lucide="database"></i> Dados</h3></div>
+            <p class="settings-desc">Gerencie a base de dados local do seu Wealth Control Tower. Tudo é armazenado apenas no seu navegador (localStorage).</p>
+            <div class="settings-actions">
+              <button class="btn btn--ghost" id="btnExport"><i data-lucide="download"></i><span>Exportar Resumo Financeiro</span></button>
+              <button class="btn btn--ghost btn--danger" id="btnReset2"><i data-lucide="trash-2"></i><span>Resetar / Limpar Tudo</span></button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel__head"><h3><i data-lucide="sliders-horizontal"></i> Preferências</h3></div>
+            <div class="settings-row">
+              <span>Sons de interface</span>
+              <button class="toggle-switch" id="settingsSoundToggle" role="switch" aria-checked="false" aria-label="Sons de interface"><span></span></button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel__head"><h3><i data-lucide="bell"></i> Lembretes</h3></div>
+            <p class="settings-desc">Avisa na véspera e no dia do vencimento, com um texto simples: "Lembrete: pagar tablet".</p>
+            <div class="settings-row">
+              <span>Lembretes ativos</span>
+              <button class="toggle-switch" id="settingsRemindersToggle" role="switch" aria-checked="true" aria-label="Lembretes de vencimento"><span></span></button>
+            </div>
+            <div class="settings-actions">
+              <button class="btn btn--ghost" id="btnNotifPermission"><i data-lucide="bell"></i><span>Permitir avisos do aparelho</span></button>
+            </div>
+            <p class="settings-desc" id="notifStatus"></p>
+          </div>
+          <div class="panel">
+            <div class="panel__head"><h3><i data-lucide="siren"></i> Modo Contingência</h3></div>
+            <p class="settings-desc">Deixa o painel em tons de alerta (vermelho) para sinalizar um período de aperto. Por enquanto é só visual.</p>
+            <div class="settings-row">
+              <span>Modo Contingência ativo</span>
+              <button class="toggle-switch" id="settingsEmergencyToggle" role="switch" aria-checked="false" aria-label="Modo Contingência"><span></span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===================== MODAL: AÇÕES (editar / excluir / guardar) ===================== -->
+<div class="modal-backdrop" id="modalActions">
+  <div class="modal glass-panel modal--sm" role="dialog" aria-labelledby="actionsTitle">
+    <div class="modal__head">
+      <h3 id="actionsTitle">Ações</h3>
+      <button class="modal__close" data-close-modal aria-label="Fechar">&times;</button>
+    </div>
+    <p class="actions-sub" id="actionsSub"></p>
+    <div class="actions-list" id="actionsList"></div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NEW / EDIT TRANSACTION ===================== -->
+<div class="modal-backdrop" id="modalTransaction">
+  <div class="modal glass-panel">
+    <div class="modal__head">
+      <h3><i data-lucide="plus-circle"></i> <span id="txModalTitle">Nova Transação</span></h3>
+      <button class="modal__close" data-close-modal aria-label="Fechar">&times;</button>
+    </div>
+    <form id="formTransaction" class="modal__form">
+      <div class="form-row">
+        <label>Tipo
+          <select name="type" required>
+            <option value="entrada">Entrada</option>
+            <option value="saida">Despesa</option>
+          </select>
+        </label>
+        <label>Data
+          <input type="date" name="date" required>
+        </label>
+      </div>
+      <label>Descrição/Produto
+        <input type="text" name="description" placeholder="Ex: Supermercado, Uber, Salário" required>
+      </label>
+      <div class="form-row">
+        <label>Valor (R$)
+          <input type="number" name="value" step="0.01" min="0" placeholder="0,00" required>
+        </label>
+        <label id="sourceWrap">Fonte da renda
+          <select name="source">
+            <option value="Salário">Salário</option>
+            <option value="Renda extra">Renda extra</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </label>
+        <label id="catWrap" style="display:none">Categoria
+          <select name="category" required>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Moradia">Moradia</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Educação">Educação</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Investimentos">Investimentos</option>
+            <option value="Salário">Salário</option>
+            <option value="Cartão de crédito">Cartão de crédito</option>
+            <option value="Roupa">Roupa</option>
+            <option value="Metas">Metas</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row" id="saidaRow" style="display:none">
+        <label id="natureWrap">Tipo de despesa
+          <select name="nature">
+            <option value="fixa">Fixa</option>
+            <option value="variavel">Variável</option>
+          </select>
+        </label>
+        <label id="statusWrap">Status
+          <select name="status">
+            <option value="pago">Pago</option>
+            <option value="apagar">A pagar</option>
+          </select>
+        </label>
+      </div>
+      <label>Meio de Pagamento
+        <select name="payment" required>
+          <option value="pix">Pix</option>
+          <option value="credito">Cartão de Crédito</option>
+          <option value="debito">Cartão de Débito</option>
+          <option value="dinheiro">Dinheiro</option>
+          <option value="debito_auto">Débito automático</option>
+          <option value="conta_corrente">Conta corrente</option>
+          <option value="poupanca">Conta poupança</option>
+          <option value="investimentos">Investimentos</option>
+        </select>
+      </label>
+      <label class="check-line" id="repeatWrap">
+        <input type="checkbox" name="repeat" id="txRepeat">
+        <span>Fixar: repetir todos os meses</span>
+      </label>
+      <label class="check-line" id="applyFutureWrap" hidden>
+        <input type="checkbox" name="applyFuture" id="txApplyFuture">
+        <span>Aplicar também aos meses seguintes</span>
+      </label>
+      <button type="submit" class="btn btn--primary btn--block"><i data-lucide="save"></i><span id="txSubmitLabel">Salvar Transação</span></button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NEW / EDIT GOAL ===================== -->
+<div class="modal-backdrop" id="modalGoal">
+  <div class="modal glass-panel">
+    <div class="modal__head">
+      <h3><i data-lucide="target"></i> <span id="goalModalTitle">Nova Meta</span></h3>
+      <button class="modal__close" data-close-modal aria-label="Fechar">&times;</button>
+    </div>
+    <form id="formGoal" class="modal__form">
+      <label>Nome da Meta
+        <input type="text" name="name" placeholder="Ex: Reserva de emergência, Pós-graduação, FIRE" required>
+      </label>
+      <div class="form-row">
+        <label>Prazo
+          <select name="term" required>
+            <option value="short">Curto Prazo (0–1 ano)</option>
+            <option value="medium">Médio Prazo (1–5 anos)</option>
+            <option value="long">Longo Prazo (5+ anos)</option>
+          </select>
+        </label>
+        <label>Valor Alvo (R$)
+          <input type="number" name="target" step="0.01" min="0" required>
+        </label>
+      </div>
+      <label>Valor Atual (R$)
+        <input type="number" name="current" step="0.01" min="0" value="0" required>
+      </label>
+      <button type="submit" class="btn btn--primary btn--block"><i data-lucide="save"></i><span id="goalSubmitLabel">Salvar Meta</span></button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: GUARDAR NA META ===================== -->
+<div class="modal-backdrop" id="modalSave">
+  <div class="modal glass-panel">
+    <div class="modal__head">
+      <h3><i data-lucide="piggy-bank"></i> <span id="saveTitle">Guardar</span></h3>
+      <button class="modal__close" data-close-modal aria-label="Fechar">&times;</button>
+    </div>
+    <form id="formSave" class="modal__form">
+      <label>Onde está guardando
+        <select name="where" required>
+          <option value="poupanca">Conta poupança</option>
+          <option value="conta_corrente">Conta corrente</option>
+          <option value="investimentos">Investimentos</option>
+          <option value="dinheiro">Dinheiro</option>
+        </select>
+      </label>
+      <label>Valor (R$)
+        <input type="number" name="value" step="0.01" min="0.01" placeholder="0,00" required>
+      </label>
+      <button type="submit" class="btn btn--primary btn--block"><i data-lucide="save"></i><span>Guardar</span></button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NOVA / EDITAR DÍVIDA ===================== -->
+<div class="modal-backdrop" id="modalDebt">
+  <div class="modal glass-panel">
+    <div class="modal__head">
+      <h3><i data-lucide="calendar-clock"></i> <span id="debtModalTitle">Nova Dívida</span></h3>
+      <button class="modal__close" data-close-modal aria-label="Fechar">&times;</button>
+    </div>
+    <form id="formDebt" class="modal__form">
+      <label>Descrição
+        <input type="text" name="name" placeholder="Ex: Fatura do cartão, Empréstimo do carro" required>
+      </label>
+      <div class="form-row">
+        <label>Tipo
+          <select name="kind" required>
+            <option value="cartao">Cartão de crédito</option>
+            <option value="emprestimo">Empréstimo</option>
+            <option value="financiamento">Financiamento</option>
+            <option value="outro">Outro</option>
+          </select>
+        </label>
+        <label>Para quem
+          <input type="text" name="creditor" placeholder="Ex: Nubank, Banco do Brasil, João" required>
+        </label>
+      </div>
+      <label>Valor da parcela (R$)
+        <input type="number" name="value" step="0.01" min="0.01" placeholder="0,00" required>
+      </label>
+      <div class="form-row" id="debtNewOnly">
+        <label>Nº de parcelas
+          <input type="number" name="count" min="1" max="120" step="1" value="1" required>
+        </label>
+        <label>1º vencimento
+          <input type="date" name="firstDue" required>
+        </label>
+      </div>
+      <p class="form-hint" id="debtEditHint" hidden>Ao mudar o valor da parcela, só as parcelas ainda não pagas são alteradas.</p>
+      <button type="submit" class="btn btn--primary btn--block"><i data-lucide="save"></i><span id="debtSubmitLabel">Salvar Dívida</span></button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: PARCELAS DA DÍVIDA ===================== -->
+<div class="modal-backdrop" id="modalDebtView">
+  <div class="modal modal--wide glass-panel">
+    <div class="modal__head">
+      <h3><i data-lucide="calendar-clock"></i> <span id="debtViewTitle">Dívida</span></h3>
+      <button class="modal__close" data-close-modal aria-label="Fechar">&times;</button>
+    </div>
+    <p class="actions-sub" id="debtViewSub"></p>
+    <div class="parcel-list" id="debtParcels"></div>
+    <div class="actions-list" id="debtViewActions"></div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NOVA / EDITAR APLICAÇÃO ===================== -->
+<div class="modal-backdrop" id="modalInvest">
+  <div class="modal modal--wide glass-panel">
+    <div class="modal__head">
+      <h3><i data-lucide="trending-up"></i> <span id="investModalTitle">Nova Transação</span></h3>
+      <button class="modal__close" data-close-modal aria-label="Fechar">&times;</button>
+    </div>
+    <form id="formInvest" class="modal__form">
+      <div class="form-row">
+        <label>Pasta
+          <select name="category" required></select>
+        </label>
+        <label>Tipo
+          <select name="type" required></select>
+        </label>
+      </div>
+      <label>Nome da aplicação
+        <input type="text" name="name" placeholder="Ex: Tesouro Selic 2031, MXRF11, PETR4" required>
+      </label>
+      <div class="form-row">
+        <label>Instituição
+          <input type="text" name="institution" placeholder="Ex: Nubank, XP">
+        </label>
+        <label>Data da aplicação
+          <input type="date" name="date" required>
+        </label>
+      </div>
+
+      <!-- renda fixa e reserva -->
+      <div class="invest-group" data-group="fixed">
+        <div class="form-row">
+          <label>Valor (R$)
+            <input type="number" name="value" step="0.01" min="0.01" placeholder="0,00" required>
+          </label>
+          <label>Rendimento
+            <input type="text" name="rate" placeholder="Ex: 0,11% ao ano, 100% do CDI">
+          </label>
+        </div>
+        <label>Taxa estimada (% ao ano)
+          <input type="number" name="ratePct" step="0.01" min="0" max="200" placeholder="Ex: 12,5 — usada nos gráficos e simulador">
+        </label>
+      </div>
+      <!-- só renda fixa -->
+      <div class="invest-group" data-group="rf">
+        <div class="form-row">
+          <label>Indexador
+            <select name="indexer">
+              <option value="pos">Pós-fixado</option>
+              <option value="pre">Pré-fixado</option>
+              <option value="ipca">IPCA + inflação</option>
+            </select>
+          </label>
+          <label>Vencimento
+            <input type="date" name="maturity">
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Garantia
+            <select name="guarantee">
+              <option value="tesouro">Tesouro Nacional</option>
+              <option value="fgc">FGC</option>
+              <option value="nenhuma">Sem garantia</option>
+            </select>
+          </label>
+          <label>Pagamento de juros
+            <select name="payout">
+              <option value="vencimento">No vencimento</option>
+              <option value="semestral">Semestrais</option>
+            </select>
+          </label>
+        </div>
+        <label>Valor mínimo (R$, opcional)
+          <input type="number" name="minValue" step="0.01" min="0" placeholder="0,00">
+        </label>
+      </div>
+      <!-- só reserva -->
+      <div class="invest-group" data-group="reserva">
+        <label>Liquidez
+          <select name="liquidity">
+            <option value="diaria">Diária (resgate a qualquer momento)</option>
+            <option value="vencimento">No vencimento</option>
+          </select>
+        </label>
+      </div>
+      <!-- renda variável e ações -->
+      <div class="invest-group" data-group="variable">
+        <div class="form-row">
+          <label>Quantidade de cotas/ações
+            <input type="number" name="qty" step="any" min="0.000001" placeholder="0" required>
+          </label>
+          <label>Cotação atual (R$)
+            <input type="number" name="price" step="0.01" min="0.01" placeholder="0,00" required>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Preço médio pago (R$, opcional)
+            <input type="number" name="avg" step="0.01" min="0" placeholder="0,00">
+          </label>
+          <label>Dividendos (% ao ano, opcional)
+            <input type="number" name="yield" step="0.01" min="0" placeholder="0,00">
+          </label>
+        </div>
+        <label>Segmento / setor (opcional)
+          <input type="text" name="segment" placeholder="Ex: Papel, Tijolo, Petróleo">
+        </label>
+        <p class="form-hint">O valor total é calculado: quantidade × cotação atual.</p>
+      </div>
+
+      <label>Risco
+        <select name="risk">
+          <option value="baixo">Baixo</option>
+          <option value="moderado">Moderado</option>
+          <option value="alto">Alto</option>
+        </select>
+      </label>
+      <label>Aportes
+        <select name="aportes">
+          <option value="nao">Sem aportes</option>
+          <option value="sim">Com aportes mensais</option>
+        </select>
+      </label>
+      <div class="invest-group" data-group="plan">
+        <div class="form-row">
+          <label>Valor do aporte por mês (R$)
+            <input type="number" name="planValue" step="0.01" min="0.01" placeholder="0,00" required>
+          </label>
+          <label>Como é feito
+            <select name="planMode">
+              <option value="manual">Manual</option>
+              <option value="auto">Débito automático</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn--primary btn--block"><i data-lucide="save"></i><span id="investSubmitLabel">Salvar</span></button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: DETALHES DA APLICAÇÃO ===================== -->
+<div class="modal-backdrop" id="modalInvestView">
+  <div class="modal modal--wide glass-panel">
+    <div class="modal__head">
+      <h3><i data-lucide="landmark"></i> <span id="investViewTitle">Aplicação</span></h3>
+      <button class="modal__close" data-close-modal aria-label="Fechar">&times;</button>
+    </div>
+    <p class="actions-sub" id="investViewSub"></p>
+    <dl class="detail-grid" id="investDetails"></dl>
+    <h4 class="detail-title">Simulador</h4>
+    <div class="sim-box">
+      <div class="sim-box__head">
+        <span>Projeção com a taxa e os aportes desta aplicação</span>
+        <select id="fichaHorizon" aria-label="Horizonte da simulação">
+          <option value="venc">Até o vencimento</option>
+          <option value="12">1 ano</option>
+          <option value="36">3 anos</option>
+          <option value="72" selected>6 anos</option>
+          <option value="120">10 anos</option>
+        </select>
+      </div>
+      <div class="chart-wrap chart-wrap--sm"><canvas id="chartInvestFicha"></canvas></div>
+      <dl class="sim-result" id="fichaSim"></dl>
+    </div>
+    <h4 class="detail-title">Histórico de aportes</h4>
+    <div class="parcel-list" id="investDeposits"></div>
+    <div class="actions-list" id="investViewActions"></div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: REGISTRAR APORTE ===================== -->
+<div class="modal-backdrop" id="modalAporte">
+  <div class="modal glass-panel">
+    <div class="modal__head">
+      <h3><i data-lucide="arrow-down-to-line"></i> <span>Registrar aporte</span></h3>
+      <button class="modal__close" data-close-modal aria-label="Fechar">&times;</button>
+    </div>
+    <form id="formAporte" class="modal__form">
+      <p class="actions-sub" id="aporteSub"></p>
+      <label class="check-line" id="aporteAutoWrap">
+        <input type="checkbox" name="confirm" required>
+        <span id="aporteAutoText">Confirmo que o débito automático foi feito</span>
+      </label>
+      <label id="aporteValueWrap">Valor do aporte (R$)
+        <input type="number" name="value" step="0.01" min="0.01" placeholder="0,00" required>
+      </label>
+      <label id="aporteQtyWrap">Cotas compradas (opcional)
+        <input type="number" name="qty" step="any" min="0" placeholder="0">
+      </label>
+      <label>Data
+        <input type="date" name="date" required>
+      </label>
+      <button type="submit" class="btn btn--primary btn--block"><i data-lucide="save"></i><span>Registrar aporte</span></button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== TOAST CONTAINER ===================== -->
+<div class="toast-stack" id="toastStack"></div>
+
+
+<!-- ===================== MENU INFERIOR (celular) ===================== -->
+<nav class="bottom-nav" id="bottomNav" aria-label="Navegação principal">
+  <button type="button" class="bnav-item is-active" data-view="overview"><i data-lucide="layout-dashboard"></i><span>Início</span></button>
+  <button type="button" class="bnav-item" data-view="transactions"><i data-lucide="credit-card"></i><span>Transações</span></button>
+  <button type="button" class="bnav-item" data-view="goals"><i data-lucide="target"></i><span>Metas</span></button>
+  <button type="button" class="bnav-item" data-view="invest"><i data-lucide="trending-up"></i><span>Invest.</span></button>
+  <button type="button" class="bnav-item" data-view="settings"><i data-lucide="settings"></i><span>Config.</span></button>
+</nav>
+<script src="script.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
